@@ -1,0 +1,47 @@
+diff --git a/backend/app/embedding.py b/backend/app/embedding.py
+--- a/backend/app/embedding.py
++++ b/backend/app/embedding.py
+@@ -55,8 +55,13 @@ def _embed_text_remote(text: str) -> list[float]:
+     return [float(value) for value in embedding]
+ 
+ 
++def normalize_embedding_text(text: str) -> str:
++    return " ".join((text or "").split()).casefold()
++
++
+ def _embed_text_fallback(text: str) -> list[float]:
+-    seed = int(hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16], 16)
++    normalized = normalize_embedding_text(text)
++    seed = int(hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16], 16)
+     rng = random.Random(seed)
+     values = [rng.uniform(-1, 1) for _ in range(64)]
+     length = math.sqrt(sum(v * v for v in values)) or 1.0
+diff --git a/tests/test_embedding.py b/tests/test_embedding.py
+--- a/tests/test_embedding.py
++++ b/tests/test_embedding.py
+@@ -1,14 +1,24 @@
+-from backend.app.embedding import _embed_text_fallback, cosine_distance, dumps
++from backend.app.embedding import (
++    _embed_text_fallback,
++    cosine_distance,
++    dumps,
++    normalize_embedding_text,
++)
+ from backend.app.main import sort_title_search_results, title_token_coverage, title_token_match_score
+ 
+ 
+ def test_embedding_fallback_is_deterministic() -> None:
+     first = _embed_text_fallback("算法导论")
+     second = _embed_text_fallback("算法导论")
+     assert first == second
+     assert len(first) == 64
+ 
+ 
++def test_embedding_fallback_normalizes_case_and_whitespace() -> None:
++    assert _embed_text_fallback(" Python\t入门 ") == _embed_text_fallback("python 入门")
++    assert normalize_embedding_text("  Python\t 入门  ") == "python 入门"
++
++
+ def test_cosine_distance_identity_is_zero() -> None:
+     vec = _embed_text_fallback("三体")
+     assert abs(cosine_distance(vec, vec)) < 1e-9

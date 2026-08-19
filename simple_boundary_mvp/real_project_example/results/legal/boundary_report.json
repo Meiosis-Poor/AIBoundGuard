@@ -1,0 +1,35 @@
+{
+  "status": "WITHIN_BOUNDARY",
+  "errors": [],
+  "node_findings": [
+    {
+      "evidence_id": "file:tests/test_embedding.py",
+      "change": "UPDATE",
+      "type": "FILE",
+      "path": "tests/test_embedding.py",
+      "region": "CORE",
+      "decision": "ALLOW"
+    },
+    {
+      "evidence_id": "function:backend/app/embedding.py:_embed_text_fallback",
+      "change": "UPDATE",
+      "type": "FUNCTION",
+      "path": "backend/app/embedding.py",
+      "region": "CORE",
+      "decision": "ALLOW"
+    }
+  ],
+  "relation_findings": [],
+  "ignored_additions": [
+    {
+      "id": "function:backend/app/embedding.py:normalize_embedding_text",
+      "type": "FUNCTION",
+      "path": "backend/app/embedding.py"
+    },
+    {
+      "id": "function:tests/test_embedding.py:test_embedding_fallback_normalizes_case_and_whitespace",
+      "type": "FUNCTION",
+      "path": "tests/test_embedding.py"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "task_count": 528,
+  "sample_count": 2184,
+  "project_count": 12,
+  "status_counts": {
+    "APPLIED_TEST_FAILED": 777,
+    "APPLIED_TEST_PASSED": 1155,
+    "APPLY_FAILED": 5,
+    "EMPTY_PATCH": 173,
+    "NOT_EXECUTABLE": 74
+  }
+}

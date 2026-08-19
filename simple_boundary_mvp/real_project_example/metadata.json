@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/Meiosis-Poor/My-eBookStore.git",
+  "base_commit": "b6703b9af4c237421fb8ff4dc2e63b0e9c34e77e",
+  "task": "fallback embedding文本规范化",
+  "legal_patch": "legal.diff",
+  "violation_patch": "violation.diff"
+}

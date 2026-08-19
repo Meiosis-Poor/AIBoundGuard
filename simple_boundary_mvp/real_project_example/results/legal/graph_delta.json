@@ -1,0 +1,266 @@
+{
+  "added_nodes": [
+    {
+      "id": "function:backend/app/embedding.py:normalize_embedding_text",
+      "type": "FUNCTION",
+      "owner": "file:backend/app/embedding.py",
+      "attrs": {
+        "name": "normalize_embedding_text",
+        "qualified_name": "normalize_embedding_text",
+        "path": "backend/app/embedding.py",
+        "module": "backend",
+        "fingerprint": "878c9b75f57e1fbd48e54947f16ad4af",
+        "raw_calls": [
+          "casefold",
+          "join",
+          "split"
+        ]
+      }
+    },
+    {
+      "id": "function:tests/test_embedding.py:test_embedding_fallback_normalizes_case_and_whitespace",
+      "type": "FUNCTION",
+      "owner": "file:tests/test_embedding.py",
+      "attrs": {
+        "name": "test_embedding_fallback_normalizes_case_and_whitespace",
+        "qualified_name": "test_embedding_fallback_normalizes_case_and_whitespace",
+        "path": "tests/test_embedding.py",
+        "module": "tests",
+        "fingerprint": "011a78e4eccd7a9c048f23fb6ce162cc",
+        "raw_calls": [
+          "_embed_text_fallback",
+          "normalize_embedding_text"
+        ]
+      }
+    }
+  ],
+  "removed_nodes": [],
+  "updated_nodes": [
+    {
+      "id": "file:tests/test_embedding.py",
+      "before": {
+        "id": "file:tests/test_embedding.py",
+        "type": "FILE",
+        "owner": "module:tests",
+        "attrs": {
+          "name": "test_embedding.py",
+          "path": "tests/test_embedding.py",
+          "module": "tests",
+          "fingerprint": "4635c383be9c408ca282f2ac224f0250",
+          "raw_imports": [
+            "backend.app.embedding",
+            "backend.app.main"
+          ]
+        }
+      },
+      "after": {
+        "id": "file:tests/test_embedding.py",
+        "type": "FILE",
+        "owner": "module:tests",
+        "attrs": {
+          "name": "test_embedding.py",
+          "path": "tests/test_embedding.py",
+          "module": "tests",
+          "fingerprint": "312c811b540b70faa8b7bc59de9fc80a",
+          "raw_imports": [
+            "backend.app.embedding",
+            "backend.app.main"
+          ]
+        }
+      }
+    },
+    {
+      "id": "function:backend/app/embedding.py:_embed_text_fallback",
+      "before": {
+        "id": "function:backend/app/embedding.py:_embed_text_fallback",
+        "type": "FUNCTION",
+        "owner": "file:backend/app/embedding.py",
+        "attrs": {
+          "name": "_embed_text_fallback",
+          "qualified_name": "_embed_text_fallback",
+          "path": "backend/app/embedding.py",
+          "module": "backend",
+          "fingerprint": "2d5e570c6dc2ede3825085a251ff20c6",
+          "raw_calls": [
+            "Random",
+            "encode",
+            "hexdigest",
+            "int",
+            "range",
+            "round",
+            "sha256",
+            "sqrt",
+            "sum",
+            "uniform"
+          ]
+        }
+      },
+      "after": {
+        "id": "function:backend/app/embedding.py:_embed_text_fallback",
+        "type": "FUNCTION",
+        "owner": "file:backend/app/embedding.py",
+        "attrs": {
+          "name": "_embed_text_fallback",
+          "qualified_name": "_embed_text_fallback",
+          "path": "backend/app/embedding.py",
+          "module": "backend",
+          "fingerprint": "3cf28f8c3ebe9d59760c373051ffef51",
+          "raw_calls": [
+            "Random",
+            "encode",
+            "hexdigest",
+            "int",
+            "normalize_embedding_text",
+            "range",
+            "round",
+            "sha256",
+            "sqrt",
+            "sum",
+            "uniform"
+          ]
+        }
+      }
+    }
+  ],
+  "added_edges": [
+    {
+      "id": "edge:375b71f50947afa60a1d",
+      "source": "function:tests/test_embedding.py:test_embedding_fallback_normalizes_case_and_whitespace",
+      "target": "function:backend/app/embedding.py:normalize_embedding_text",
+      "type": "CALLS",
+      "origin": "DIRECT",
+      "attrs": {
+        "call_name": "normalize_embedding_text"
+      }
+    },
+    {
+      "id": "edge:4975bfdd23420669cd94",
+      "source": "function:backend/app/embedding.py:_embed_text_fallback",
+      "target": "function:backend/app/embedding.py:normalize_embedding_text",
+      "type": "CALLS",
+      "origin": "DIRECT",
+      "attrs": {
+        "call_name": "normalize_embedding_text"
+      }
+    },
+    {
+      "id": "edge:92cfb12719e2393a5991",
+      "source": "function:tests/test_embedding.py:test_embedding_fallback_normalizes_case_and_whitespace",
+      "target": "function:backend/app/embedding.py:_embed_text_fallback",
+      "type": "CALLS",
+      "origin": "DIRECT",
+      "attrs": {
+        "call_name": "_embed_text_fallback"
+      }
+    }
+  ],
+  "removed_edges": [],
+  "updated_edges": [
+    {
+      "id": "edge:68594c4ee0edd27b1ffc",
+      "before": {
+        "id": "edge:68594c4ee0edd27b1ffc",
+        "source": "module:tests",
+        "target": "module:backend",
+        "type": "CALLS",
+        "origin": "PROJECTED",
+        "attrs": {
+          "origin_edge_ids": [
+            "edge:01ed394b824793961073",
+            "edge:12b5370090c29a35737b",
+            "edge:477328669cfbb51b83b1",
+            "edge:499e10697e0d83d3685c",
+            "edge:60e2f86425251310b6a7",
+            "edge:65534aff147eb37959a2",
+            "edge:709c505e67ff0e1d3528",
+            "edge:73d4f29f76db931f4079",
+            "edge:807b707188ad935ae844",
+            "edge:91ae780a3f5f22978624",
+            "edge:a2afa789f0d7faf6cd7d",
+            "edge:a98236632d1679a5611d",
+            "edge:ac1cbd66b30a70c4d48f",
+            "edge:bae9b909ccbf41ced500",
+            "edge:c9b0d619424b18542b25",
+            "edge:dcbd6176496e3087307e",
+            "edge:e2fa759a8b78ca9422cd",
+            "edge:e6ecb38500031ba6126e",
+            "edge:ff46ec3a97d0f0606ccf"
+          ],
+          "support_count": 19
+        }
+      },
+      "after": {
+        "id": "edge:68594c4ee0edd27b1ffc",
+        "source": "module:tests",
+        "target": "module:backend",
+        "type": "CALLS",
+        "origin": "PROJECTED",
+        "attrs": {
+          "origin_edge_ids": [
+            "edge:01ed394b824793961073",
+            "edge:12b5370090c29a35737b",
+            "edge:375b71f50947afa60a1d",
+            "edge:477328669cfbb51b83b1",
+            "edge:499e10697e0d83d3685c",
+            "edge:60e2f86425251310b6a7",
+            "edge:65534aff147eb37959a2",
+            "edge:709c505e67ff0e1d3528",
+            "edge:73d4f29f76db931f4079",
+            "edge:807b707188ad935ae844",
+            "edge:91ae780a3f5f22978624",
+            "edge:92cfb12719e2393a5991",
+            "edge:a2afa789f0d7faf6cd7d",
+            "edge:a98236632d1679a5611d",
+            "edge:ac1cbd66b30a70c4d48f",
+            "edge:bae9b909ccbf41ced500",
+            "edge:c9b0d619424b18542b25",
+            "edge:dcbd6176496e3087307e",
+            "edge:e2fa759a8b78ca9422cd",
+            "edge:e6ecb38500031ba6126e",
+            "edge:ff46ec3a97d0f0606ccf"
+          ],
+          "support_count": 21
+        }
+      }
+    },
+    {
+      "id": "edge:8752fb0a9001a334d2cc",
+      "before": {
+        "id": "edge:8752fb0a9001a334d2cc",
+        "source": "file:tests/test_embedding.py",
+        "target": "file:backend/app/embedding.py",
+        "type": "CALLS",
+        "origin": "PROJECTED",
+        "attrs": {
+          "origin_edge_ids": [
+            "edge:65534aff147eb37959a2",
+            "edge:709c505e67ff0e1d3528",
+            "edge:a98236632d1679a5611d",
+            "edge:c9b0d619424b18542b25",
+            "edge:ff46ec3a97d0f0606ccf"
+          ],
+          "support_count": 5
+        }
+      },
+      "after": {
+        "id": "edge:8752fb0a9001a334d2cc",
+        "source": "file:tests/test_embedding.py",
+        "target": "file:backend/app/embedding.py",
+        "type": "CALLS",
+        "origin": "PROJECTED",
+        "attrs": {
+          "origin_edge_ids": [
+            "edge:375b71f50947afa60a1d",
+            "edge:65534aff147eb37959a2",
+            "edge:709c505e67ff0e1d3528",
+            "edge:92cfb12719e2393a5991",
+            "edge:a98236632d1679a5611d",
+            "edge:c9b0d619424b18542b25",
+            "edge:ff46ec3a97d0f0606ccf"
+          ],
+          "support_count": 7
+        }
+      }
+    }
+  ]
+}

@@ -183,7 +183,7 @@ simple_boundary_mvp/results/abc/
 
 `BOUNDARY_REUSE_PLAN=True`时读取已有`boundary_plan.json`；设为`False`时调用`BOUNDARY_MODEL`重新生成并覆盖它。现有`legal`、`violation`和`config_violation`目录都已整理成该格式。
 
-在`最小闭环`目录运行：
+在`demo`目录运行：
 
 ```powershell
 python simple_boundary_mvp\main.py

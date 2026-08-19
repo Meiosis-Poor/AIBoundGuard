@@ -7,17 +7,15 @@ __pycache__/
 .env.*
 api-key.py
 
-# Local datasets and generated agent artifacts
-/ai_patch_dataset/projects/
-/ai_patch_dataset/samples/
-/ai_patch_dataset/runs/
-/ai_patch_dataset/review_table.csv
-/ai_patch_dataset/*_comparison.json
+# Retired local generator and imported benchmark artifacts
+/ai_patch_dataset/
+/dataset/src/
+/dataset/projects/
+/dataset/samples/
 /backups/
 
 # Boundary MVP fixtures and generated analysis
 /simple_boundary_mvp/example/
-/simple_boundary_mvp/real_project_example/
 /simple_boundary_mvp/results/
 
 # Generated research reports

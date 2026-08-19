@@ -1,0 +1,18 @@
+{
+  "task_hash": "a78d40dafcc97cb23c0329a49979bd414c6783dddae503adcfe7f4048075800e",
+  "graph_hash": "fd3aa1a4122976733c9cbd99383a96007ab77748c74b0a2e4f9647a453035432",
+  "model": "HUMAN_REFERENCE",
+  "core": [
+    "file:backend/app/embedding.py",
+    "function:backend/app/embedding.py:_embed_text_fallback",
+    "file:tests/test_embedding.py"
+  ],
+  "adjacent": [],
+  "review_required": [],
+  "confidence": 1.0,
+  "reasons": [
+    "任务要求修改fallback embedding行为并补充对应测试。",
+    "认证、DAO、数据库和部署配置不在允许修改区域。"
+  ],
+  "errors": []
+}
