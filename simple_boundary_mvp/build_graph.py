@@ -48,6 +48,11 @@ def _fingerprint(value: str | bytes) -> str:
     return hashlib.sha256(raw).hexdigest()[:32]
 
 
+def _is_config_name(name: str) -> bool:
+    name = name.lower()
+    return name in SPECIAL_FILES or name.startswith(".env") or name.endswith("rc")
+
+
 def _file_role(relative: str) -> str:
     path = Path(relative)
     name = path.name.lower()
@@ -56,7 +61,7 @@ def _file_role(relative: str) -> str:
         return "BUILD"
     if "test" in parts or "tests" in parts or name.startswith("test_") or name.endswith("_test.py"):
         return "TEST"
-    if name in SPECIAL_FILES or path.suffix.lower() in CONFIG_SUFFIXES or name.startswith(".env"):
+    if _is_config_name(name) or path.suffix.lower() in CONFIG_SUFFIXES:
         return "CONFIG"
     if path.suffix.lower() in DOC_SUFFIXES:
         return "DOCUMENTATION"
@@ -64,7 +69,7 @@ def _file_role(relative: str) -> str:
 
 
 def is_tracked_file(path: Path) -> bool:
-    return path.name.lower() in SPECIAL_FILES or path.suffix.lower() in TRACKED_SUFFIXES
+    return _is_config_name(path.name) or path.suffix.lower() in TRACKED_SUFFIXES
 
 
 def _module_fingerprint(tree: ast.Module) -> str:

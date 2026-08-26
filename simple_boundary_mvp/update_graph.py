@@ -1,15 +1,18 @@
 """在内存中应用 unified diff，并只重建变更文件的声明子图。"""
 
 import re
-import shlex
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from build_graph import extract_blob_into_graph, is_tracked_file, resolve_relations
 from graph import Graph
 
 
 HUNK_HEADER = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+GIT_ESCAPES = {
+    "a": b"\a", "b": b"\b", "f": b"\f", "n": b"\n",
+    "r": b"\r", "t": b"\t", "v": b"\v", "\\": b"\\", '"': b'"',
+}
 
 
 @dataclass(slots=True)
@@ -28,14 +31,84 @@ class FileChange:
     hunks: list[Hunk] = field(default_factory=list)
 
 
+def _decode_git_string(value: str, start: int = 0) -> tuple[str, int]:
+    """Decode one double-quoted path using Git's C-style quoting rules."""
+    if start >= len(value) or value[start] != '"':
+        raise ValueError("quoted git path must start with a double quote")
+    raw = bytearray()
+    index = start + 1
+    while index < len(value):
+        char = value[index]
+        if char == '"':
+            try:
+                return raw.decode("utf-8"), index + 1
+            except UnicodeDecodeError as error:
+                raise ValueError("git path is not valid UTF-8") from error
+        if char != "\\":
+            raw.extend(char.encode("utf-8"))
+            index += 1
+            continue
+
+        index += 1
+        if index >= len(value):
+            raise ValueError("unfinished escape in git path")
+        char = value[index]
+        if char in GIT_ESCAPES:
+            raw.extend(GIT_ESCAPES[char])
+            index += 1
+        elif char in "01234567":
+            end = index + 1
+            while end < min(index + 3, len(value)) and value[end] in "01234567":
+                end += 1
+            raw.append(int(value[index:end], 8))
+            index = end
+        else:
+            raise ValueError(f"unsupported escape in git path: \\{char}")
+    raise ValueError("unterminated quoted git path")
+
+
+def _git_header_paths(line: str) -> tuple[str, str]:
+    payload = line.removeprefix("diff --git ")
+    paths: list[str] = []
+    index = 0
+    while len(paths) < 2:
+        while index < len(payload) and payload[index].isspace():
+            index += 1
+        if index == len(payload):
+            raise ValueError(f"invalid git diff header: {line}")
+        if payload[index] == '"':
+            path, index = _decode_git_string(payload, index)
+        else:
+            end = index
+            while end < len(payload) and not payload[end].isspace():
+                end += 1
+            path, index = payload[index:end], end
+        paths.append(path)
+    if payload[index:].strip():
+        raise ValueError(f"invalid git diff header: {line}")
+    return paths[0], paths[1]
+
+
+def _git_path_field(value: str) -> str:
+    if value.startswith('"'):
+        path, end = _decode_git_string(value)
+        if value[end:] and not value[end:].startswith("\t"):
+            raise ValueError(f"invalid quoted git path: {value}")
+        return path
+    return value.split("\t", 1)[0]
+
+
 def _safe_relative(value: str, strip_git_prefix: bool = False) -> str | None:
-    value = value.strip().strip('"').replace("\\", "/")
     if value == "/dev/null":
         return None
     if strip_git_prefix and value.startswith(("a/", "b/")):
         value = value[2:]
     path = PurePosixPath(value)
-    if not value or path.is_absolute() or ".." in path.parts:
+    windows_path = PureWindowsPath(value)
+    if (
+        not value or "\0" in value or path.is_absolute() or windows_path.is_absolute()
+        or windows_path.drive or ".." in path.parts or ".." in windows_path.parts
+    ):
         raise ValueError(f"unsafe diff path: {value}")
     return path.as_posix()
 
@@ -89,22 +162,24 @@ def parse_diff(diff_path: Path) -> list[FileChange]:
 
         if line.startswith("diff --git "):
             finish()
-            parts = shlex.split(line)
-            if len(parts) != 4:
-                raise ValueError(f"invalid git diff header: {line}")
-            current = FileChange(_safe_relative(parts[2], True), _safe_relative(parts[3], True))
+            old_path, new_path = _git_header_paths(line)
+            current = FileChange(_safe_relative(old_path, True), _safe_relative(new_path, True))
             from_git_header = True
+        elif current and line.startswith("new file mode "):
+            current.old_path = None
+        elif current and line.startswith("deleted file mode "):
+            current.new_path = None
         elif current and line.startswith("rename from "):
-            current.old_path = _safe_relative(line.removeprefix("rename from "))
+            current.old_path = _safe_relative(_git_path_field(line.removeprefix("rename from ")))
         elif current and line.startswith("rename to "):
-            current.new_path = _safe_relative(line.removeprefix("rename to "))
+            current.new_path = _safe_relative(_git_path_field(line.removeprefix("rename to ")))
         elif line.startswith("--- "):
             if current is None or (current.new_path is not None and not from_git_header):
                 finish()
                 current = FileChange(None, None)
-            current.old_path = _safe_relative(line[4:].split("\t", 1)[0], True)
+            current.old_path = _safe_relative(_git_path_field(line[4:]), True)
         elif current and line.startswith("+++ "):
-            current.new_path = _safe_relative(line[4:].split("\t", 1)[0], True)
+            current.new_path = _safe_relative(_git_path_field(line[4:]), True)
         elif line.startswith("@@ "):
             if current is None:
                 raise ValueError("hunk appears before file header")

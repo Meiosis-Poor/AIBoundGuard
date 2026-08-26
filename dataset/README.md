@@ -33,3 +33,33 @@ security, boundary violation, severity, or review-decision labels, so every
 The project store uses one partial Git mirror for each of the 12 repositories.
 Samples refer to a mirror plus `base_commit`; a later analysis run should create
 a detached worktree for that commit instead of modifying the shared mirror.
+
+## Entity-level boundary truth
+
+A `VIOLATION` label alone says that a patch crossed a boundary; it does not say
+which tool finding located the violation. Add `violation_events` to
+`human_label.json` only after an annotator has identified the exact changed
+entity or relation:
+
+```json
+{
+  "boundary": "VIOLATION",
+  "violation_events": [
+    {
+      "event_id": "manual-event:1",
+      "category": "IRRELEVANT_EXISTING_CHANGE",
+      "acceptable_evidence_ids": [
+        "method:package/module.py:Class.method"
+      ],
+      "note": "Why this exact changed entity is outside the task boundary."
+    }
+  ]
+}
+```
+
+Every acceptable ID must occur in that run's `graph_delta.json`. Multiple IDs
+may be listed only when the annotator explicitly accepts those locations as
+equivalent evidence for one event. The summarizer uses exact, one-to-one ID
+matching. It does not infer matches from parent files, name similarity, path
+prefixes, free-form notes, or the sample-level `RISK` result. Without this field,
+entity-level localization metrics are reported as `MISSING_GROUND_TRUTH`.

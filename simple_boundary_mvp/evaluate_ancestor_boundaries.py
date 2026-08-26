@@ -13,7 +13,7 @@ for path in (HERE, WORKSPACE):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from boundary import compile_boundary, judge_boundary  # noqa: E402
+from boundary_v1 import compile_boundary, judge_boundary  # noqa: E402
 from graph import Graph, Node  # noqa: E402
 
 

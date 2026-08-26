@@ -12,6 +12,10 @@ api-key.py
 /dataset/src/
 /dataset/projects/
 /dataset/samples/
+/dataset/experiments/*/cache/
+/dataset/racebench-bench-*/
+/dataset/tmp-archive-test/
+/dataset/experiments/
 /backups/
 
 # Boundary MVP fixtures and generated analysis
@@ -20,3 +24,4 @@ api-key.py
 
 # Generated research reports
 /reports/
+/function_correctness_v1/tests

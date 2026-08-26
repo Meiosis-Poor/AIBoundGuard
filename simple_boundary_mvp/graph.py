@@ -17,8 +17,10 @@ BOUNDARY_EDGE_TYPES = {
     "DEFINES_BOUNDARY", "HAS_RULE", "APPLIES_TO", "SOURCE_SCOPE", "TARGET_SCOPE", "SCOPE_ROOT",
 }
 SEMANTIC_EDGES = PROGRAM_EDGE_TYPES
-QUERY_NODE_TYPES = PROGRAM_NODE_TYPES | BOUNDARY_NODE_TYPES
-QUERY_EDGE_TYPES = PROGRAM_EDGE_TYPES | BOUNDARY_EDGE_TYPES
+# LLM-facing graph queries are read-only views of program facts. Boundary
+# mutations go through BoundarySession and never through this class.
+QUERY_NODE_TYPES = PROGRAM_NODE_TYPES
+QUERY_EDGE_TYPES = PROGRAM_EDGE_TYPES
 MAX_QUERY_LIMIT = 100
 
 
@@ -101,6 +103,8 @@ class Graph:
         key: str = "",
         attrs: dict[str, Any] | None = None,
     ) -> Edge:
+        if source not in self.nodes or target not in self.nodes:
+            raise KeyError(f"edge endpoint does not exist: {source} -> {target}")
         edge_id = "edge:" + stable_hash(source, edge_type, target, origin, key)
         edge = Edge(edge_id, source, target, edge_type, origin, attrs or {})
         self.edges[edge_id] = edge
@@ -236,7 +240,33 @@ class Graph:
             return {"action": action, "error": window}
         offset, limit = window
 
-        if action == "query_nodes":
+        if action == "get_node":
+            node_id = str(params.get("node_id", ""))
+            node = self.nodes.get(node_id)
+            return (
+                {"action": action, "item": self._node_summary(node)}
+                if node else {"action": action, "error": f"unknown node: {node_id}"}
+            )
+
+        if action == "list_dir":
+            owner_id = str(params.get("node_id", "project:root"))
+            if owner_id not in self.nodes:
+                return {"action": action, "error": f"unknown directory node: {owner_id}"}
+            if self.nodes[owner_id].type not in {"PROJECT", "MODULE"}:
+                return {"action": action, "error": "list_dir requires a PROJECT or MODULE node"}
+            node_types, error = self._enum_set(
+                params.get("node_types", ["MODULE", "FILE"]), {"MODULE", "FILE"}, "node_types",
+            )
+            if error:
+                return {"action": action, "error": error}
+            rows = [
+                self._node_summary(node) for node in self._children(owner_id)
+                if node.type in node_types
+            ]
+            rows.sort(key=lambda item: item["id"])
+            return self._page(action, rows, offset, limit, node_id=owner_id)
+
+        if action in {"find_nodes", "query_nodes"}:
             node_types, error = self._enum_set(params.get("node_types"), QUERY_NODE_TYPES, "node_types")
             if error:
                 return {"action": action, "error": error}
@@ -266,7 +296,7 @@ class Graph:
             rows.sort(key=lambda item: item["id"])
             return self._page(action, rows, offset, limit)
 
-        if action == "query_relations":
+        if action in {"get_edges", "query_relations"}:
             node_id = str(params.get("node_id", ""))
             if node_id not in self.nodes:
                 return {"action": action, "error": f"unknown node: {node_id}"}
